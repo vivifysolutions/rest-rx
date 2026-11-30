@@ -6,6 +6,7 @@ import { usePortalAuth } from "@/contexts/PortalAuthProvider";
 import { AdminTitleLink } from "@/components/admin/AdminDetailView";
 import { AdminSortSelect } from "@/components/admin/AdminSortSelect";
 import { ContentPageHeader } from "@/components/admin/ContentPageHeader";
+import { MemberLocationCounts } from "@/components/admin/MemberLocationCounts";
 import { getCommunityMetrics, listUsers, updateUserType, type CommunityMetrics } from "@/lib/api";
 import { subscribeAdminMetricsChanged } from "@/lib/admin-metrics-events";
 import {
@@ -251,6 +252,10 @@ export default function AdminMembersPage() {
           </p>
         </div>
       ) : null}
+
+      {/* Counts members + ambassadors, so it belongs with the directory view (RR-388). The page
+          search narrows it too, e.g. "Atlanta". */}
+      {viewMode === "directory" ? <MemberLocationCounts filter={search} /> : null}
 
       <div className="admin-card admin-filter-bar" style={{ marginBottom: "1rem" }}>
         <label>

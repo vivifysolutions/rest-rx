@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { usePortalAuth } from "@/contexts/PortalAuthProvider";
 import { getMemberLocationMetrics, type MemberLocationMetrics } from "@/lib/api";
 
@@ -37,9 +37,11 @@ function rowsFor(metrics: MemberLocationMetrics, level: Level): Row[] {
  * Approved members (members + ambassadors) per city, state and country, from the location they
  * entered in the app, so the team can answer brand partners' audience questions.
  */
-export function MemberLocationCounts({ filter = "" }: {
+export function MemberLocationCounts({ filter = "", style }: {
   /** The page's search term; narrows the table to matching locations (e.g. "Atlanta"). */
   filter?: string;
+  /** Overrides the card's outer spacing, e.g. the dashboard's larger section gap. */
+  style?: CSSProperties;
 }) {
   const { refreshToken } = usePortalAuth();
   const [metrics, setMetrics] = useState<MemberLocationMetrics | null>(null);
@@ -71,9 +73,9 @@ export function MemberLocationCounts({ filter = "" }: {
   const matchedTotal = rows.reduce((sum, row) => sum + row.count, 0);
 
   return (
-    <section className="admin-card" style={{ marginBottom: "1rem" }}>
-      <h2 style={{ marginTop: 0 }}>Members by location</h2>
-      <p className="admin-empty-hint" style={{ marginTop: 0 }}>
+    <section className="admin-card" style={{ marginBottom: "1rem", ...style }}>
+      <h2 className="admin-section-title">Members by location</h2>
+      <p className="admin-field-hint" style={{ marginTop: 0, marginBottom: "1rem" }}>
         Approved members and ambassadors, by the city they entered in the app. Only admins see
         member locations.
       </p>
