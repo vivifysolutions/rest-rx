@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePortalAuth } from "@/contexts/PortalAuthProvider";
 import { ImageUploadGuideReference } from "@/components/admin/ImageUploadGuideReference";
+import { MemberLocationCounts } from "@/components/admin/MemberLocationCounts";
 import {
   getAdminListTotal,
   getCommunityMetrics,
@@ -195,7 +196,7 @@ export default function AdminDashboardPage() {
         <h2 className="admin-section-title">Partner locations</h2>
         <p className="admin-field-hint" style={{ marginTop: 0, marginBottom: "1rem" }}>
           From approved partner applications (address and geographic scope). Member
-          profiles do not store a home location yet.
+          locations are counted below.
         </p>
 
         {metrics ? (
@@ -302,6 +303,9 @@ export default function AdminDashboardPage() {
           <p className="admin-empty-hint">Loading location metrics…</p>
         )}
       </section>
+
+      {/* Same grouping as partner locations, for members (RR-388). */}
+      <MemberLocationCounts style={{ marginBottom: "1.5rem" }} />
 
       <div className="admin-stats" style={{ marginBottom: "1.5rem" }}>
         {[
