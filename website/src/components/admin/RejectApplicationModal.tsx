@@ -6,11 +6,19 @@ import {
   partnerRejectionNotesRequired,
   type RejectionIssueOption,
 } from "@/lib/application-rejection";
+import { MultiSelect } from "@/components/admin/MultiSelect";
 
 export type RejectApplicationPayload = {
   reason: string;
+  /** Single-select mode (partner applications). */
   issue?: string;
+  /** Multi-select mode (member applications), in option order, no duplicates. */
+  issues?: string[];
 };
+
+export const REJECTION_ISSUES_REQUIRED_MESSAGE = "Select at least one rejection reason.";
+export const REJECTION_NOTE_REQUIRED_MESSAGE =
+  "Add a note for the applicant. It's required when \u201cOther\u201d is selected.";
 
 type Props = {
   open: boolean;
@@ -22,6 +30,8 @@ type Props = {
   issueSelectAudience?: "app" | "website";
   /** Override the default member issues (used for partner application types). */
   issueOptions?: RejectionIssueOption[];
+  /** Let the admin pick several issues (member applications). */
+  multiSelect?: boolean;
   onCancel: () => void;
   onSubmit: (payload: RejectApplicationPayload) => void;
 };
@@ -33,29 +43,59 @@ export function RejectApplicationModal({
   includeIssueSelect = false,
   issueSelectAudience = "app",
   issueOptions,
+  multiSelect = false,
   onCancel,
   onSubmit,
 }: Props) {
   const [reason, setReason] = useState("");
   const [issue, setIssue] = useState("");
+  const [issues, setIssues] = useState<string[]>([]);
+  const [showIssuesRequired, setShowIssuesRequired] = useState(false);
+  const [showNoteRequired, setShowNoteRequired] = useState(false);
 
   const options = issueOptions ?? [...APPLICATION_REJECTION_ISSUES];
-  const approveAsMember = issue === "approved_as_member";
+  const multi = includeIssueSelect && multiSelect;
+  const approveAsMember = !multi && issue === "approved_as_member";
   const notesRequired =
-    !includeIssueSelect || partnerRejectionNotesRequired(issue);
+    !includeIssueSelect ||
+    (multi
+      ? issues.some(partnerRejectionNotesRequired)
+      : partnerRejectionNotesRequired(issue));
 
+  // Reopening always starts clean, so a cancelled draft is never kept or sent.
   useEffect(() => {
     if (open) {
       setReason("");
       setIssue("");
+      setIssues([]);
+      setShowIssuesRequired(false);
+      setShowNoteRequired(false);
     }
   }, [open]);
 
   if (!open) return null;
 
+  // Multi-select keeps the button enabled and validates on submit, so the admin
+  // sees why it can't be submitted instead of a silently disabled button.
   const canSubmit =
-    (!includeIssueSelect || Boolean(issue)) &&
-    (!notesRequired || Boolean(reason.trim()));
+    multi ||
+    ((!includeIssueSelect || Boolean(issue)) &&
+      (!notesRequired || Boolean(reason.trim())));
+  const noteMissing = notesRequired && !reason.trim();
+
+  const handleSubmit = () => {
+    if (multi) {
+      const issuesMissing = issues.length === 0;
+      setShowIssuesRequired(issuesMissing);
+      setShowNoteRequired(noteMissing);
+      if (issuesMissing || noteMissing) return;
+    }
+    onSubmit({
+      reason: reason.trim(),
+      issue: includeIssueSelect && !multi ? issue : undefined,
+      issues: multi ? issues : undefined,
+    });
+  };
 
   return (
     <div
@@ -90,10 +130,39 @@ export function RejectApplicationModal({
               ? approveAsMember
                 ? "They will not receive the elevated role. They will get member access to the app, and we'll email them to explain."
                 : "Select what needs to be fixed so we can tell the applicant in their email. They'll update and resubmit from the website."
-              : "Select what needs to be fixed so the applicant is sent to that screen in the app. Optional notes are included in their email."
+              : multi
+                ? "Select everything that needs to be fixed. The applicant is sent to each of those screens in the app, and every reason is listed in their email."
+                : "Select what needs to be fixed so the applicant is sent to that screen in the app. Optional notes are included in their email."
             : "The applicant will receive an email letting them know their verification wasn't approved. This reason will be included in that email alongside our standard email template."}
         </p>
-        {includeIssueSelect ? (
+        {multi ? (
+          <div className="admin-form" style={{ marginBottom: "0.75rem" }}>
+            <span
+              id="reject-issues-label"
+              style={{ display: "block", fontSize: "0.85rem", marginBottom: 6 }}
+            >
+              What needs to be fixed? <span style={{ opacity: 0.7 }}>(select all that apply)</span>
+            </span>
+            <MultiSelect
+              options={options}
+              value={issues}
+              onChange={(next) => {
+                setShowIssuesRequired(false);
+                setIssues(next);
+              }}
+              placeholder="Select rejection reasons"
+              disabled={saving}
+              invalid={showIssuesRequired}
+              labelledBy="reject-issues-label"
+              describedBy={showIssuesRequired ? "reject-issues-error" : undefined}
+            />
+            {showIssuesRequired ? (
+              <p id="reject-issues-error" className="admin-error" role="alert" style={{ margin: "0.4rem 0 0" }}>
+                {REJECTION_ISSUES_REQUIRED_MESSAGE}
+              </p>
+            ) : null}
+          </div>
+        ) : includeIssueSelect ? (
           <label
             className="admin-form"
             style={{ display: "block", marginBottom: "0.75rem" }}
@@ -118,7 +187,12 @@ export function RejectApplicationModal({
         ) : null}
         <textarea
           value={reason}
-          onChange={(e) => setReason(e.target.value)}
+          onChange={(e) => {
+            setReason(e.target.value);
+            if (e.target.value.trim()) setShowNoteRequired(false);
+          }}
+          aria-invalid={(multi && showNoteRequired && noteMissing) || undefined}
+          aria-describedby={multi && showNoteRequired && noteMissing ? "reject-note-error" : undefined}
           rows={4}
           placeholder={
             notesRequired
@@ -131,8 +205,14 @@ export function RejectApplicationModal({
             padding: "0.5rem",
             fontFamily: "inherit",
             fontSize: "0.9rem",
+            ...(multi && showNoteRequired && noteMissing ? { borderColor: "#c0392b" } : {}),
           }}
         />
+        {multi && showNoteRequired && noteMissing ? (
+          <p id="reject-note-error" className="admin-error" role="alert" style={{ margin: "0.4rem 0 0" }}>
+            {REJECTION_NOTE_REQUIRED_MESSAGE}
+          </p>
+        ) : null}
         {error && <p className="admin-error">{error}</p>}
         <div
           style={{
@@ -152,12 +232,7 @@ export function RejectApplicationModal({
           </button>
           <button
             className={approveAsMember ? "admin-btn admin-btn-primary" : "admin-btn admin-btn-danger"}
-            onClick={() =>
-              onSubmit({
-                reason: reason.trim(),
-                issue: includeIssueSelect ? issue : undefined,
-              })
-            }
+            onClick={handleSubmit}
             disabled={saving || !canSubmit}
           >
             {saving

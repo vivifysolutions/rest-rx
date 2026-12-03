@@ -11,7 +11,11 @@ import {
 } from "@/components/admin/AdminDetailView";
 import { ApplicationProfileForm } from "@/components/admin/ApplicationProfileForm";
 import { ActiveBadge, ActiveToggleButton } from "@/components/admin/ActiveBadge";
-import { RejectApplicationModal } from "@/components/admin/RejectApplicationModal";
+import {
+  RejectApplicationModal,
+  type RejectApplicationPayload,
+} from "@/components/admin/RejectApplicationModal";
+import { labelRejectionIssue, memberRejectionIssuesOf } from "@/lib/application-rejection";
 import { formatApplicationStatus } from "@/lib/admin-labels";
 import { displayUserName } from "@/lib/admin-user-display";
 import {
@@ -130,8 +134,8 @@ export function AdminUserDetail({ userId, mode }: Props) {
     }
   }
 
-  async function handleReject(payload: { reason: string; issue?: string }) {
-    if (!user || !payload.issue) return;
+  async function handleReject(payload: RejectApplicationPayload) {
+    if (!user || !payload.issues?.length) return;
     setRejecting(true);
     setRejectError(null);
     try {
@@ -143,7 +147,7 @@ export function AdminUserDetail({ userId, mode }: Props) {
           user.id,
           "rejected",
           payload.reason,
-          payload.issue,
+          payload.issues,
         ),
       );
       setRejectModalOpen(false);
@@ -214,6 +218,7 @@ export function AdminUserDetail({ userId, mode }: Props) {
       : [];
 
   const isApproved = user.applicationStatus === "approved";
+  const rejectionIssues = memberRejectionIssuesOf(user);
   const isSelf = profile?.id === user.id;
   const metaBusy = savingMeta || deleting;
   const wrongSection =
@@ -253,6 +258,21 @@ export function AdminUserDetail({ userId, mode }: Props) {
                 : "Not submitted"
             }
           />
+        )}
+        {user.applicationStatus === "rejected" && (
+          <DetailRow label="Rejection reasons">
+            {rejectionIssues.length > 0 ? (
+              <span style={{ display: "inline-flex", flexWrap: "wrap", gap: 6 }}>
+                {rejectionIssues.map((issue) => (
+                  <span key={issue} className="admin-badge">
+                    {labelRejectionIssue(issue)}
+                  </span>
+                ))}
+              </span>
+            ) : (
+              "—"
+            )}
+          </DetailRow>
         )}
         <DetailRow label="Role" value={USER_TYPE_LABELS[user.userType]} />
         <DetailRow label="Member since" value={new Date(user.createdAt).toLocaleString()} />
@@ -424,6 +444,7 @@ export function AdminUserDetail({ userId, mode }: Props) {
       saving={rejecting}
       error={rejectError}
       includeIssueSelect
+      multiSelect
       onCancel={() => {
         if (rejecting) return;
         setRejectModalOpen(false);
