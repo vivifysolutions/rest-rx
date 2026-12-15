@@ -30,6 +30,8 @@ export type ApiUser = {
   userType: UserType;
   applicationStatus: ApplicationStatus;
   rejectionIssue?: ApplicationRejectionIssue | null;
+  /** Every reason on the last rejection. Empty for rows rejected before multi-select. */
+  rejectionIssues?: ApplicationRejectionIssue[] | null;
   partnerApplicationStatus?: ApplicationStatus | null;
   isActive: boolean;
   identityPhotoUrl?: string | null;

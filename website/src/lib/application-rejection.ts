@@ -12,6 +12,23 @@ export type ApplicationRejectionIssue =
 
 export type RejectionIssueOption = { value: string; label: string };
 
+/**
+ * Every reason on a member's last rejection, in option order. Rows rejected
+ * before multi-select only have the single `rejectionIssue`.
+ */
+export function memberRejectionIssuesOf(user: {
+  rejectionIssue?: string | null;
+  rejectionIssues?: string[] | null;
+}): string[] {
+  const issues = user.rejectionIssues?.length
+    ? user.rejectionIssues
+    : user.rejectionIssue
+      ? [user.rejectionIssue]
+      : [];
+  const order: string[] = APPLICATION_REJECTION_ISSUES.map((option) => option.value);
+  return [...new Set(issues)].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+}
+
 export const PARTNER_REJECTION_ISSUES: Record<
   PartnerApplicationType,
   RejectionIssueOption[]

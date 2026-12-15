@@ -256,12 +256,12 @@ export async function updateApplicationStatus(
   userId: string,
   applicationStatus: string,
   rejectionReason?: string,
-  rejectionIssue?: string,
+  rejectionIssues?: string[],
 ): Promise<ApiUser> {
   const user = await request<ApiUser>(`/users/${userId}/application-status`, {
     method: "PATCH",
     token,
-    body: { applicationStatus, rejectionReason, rejectionIssue },
+    body: { applicationStatus, rejectionReason, rejectionIssues },
   });
   notifyAdminMetricsChanged();
   return user;
