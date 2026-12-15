@@ -14,7 +14,6 @@ function ConnectionStatus() {
   if (process.env.NODE_ENV !== "development" || apiStatus === "ok") return null;
 
   const isChecking = apiStatus === "checking";
-  const isUnreachable = apiStatus === "unreachable" || apiStatus === "not-configured";
 
   return (
     <div
