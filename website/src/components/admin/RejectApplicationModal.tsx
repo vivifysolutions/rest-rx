@@ -16,7 +16,6 @@ export type RejectApplicationPayload = {
   issues?: string[];
 };
 
-export const REJECTION_ISSUES_REQUIRED_MESSAGE = "Select at least one rejection reason.";
 export const REJECTION_NOTE_REQUIRED_MESSAGE =
   "Add a note for the applicant. It's required when \u201cOther\u201d is selected.";
 
@@ -50,8 +49,6 @@ export function RejectApplicationModal({
   const [reason, setReason] = useState("");
   const [issue, setIssue] = useState("");
   const [issues, setIssues] = useState<string[]>([]);
-  const [showIssuesRequired, setShowIssuesRequired] = useState(false);
-  const [showNoteRequired, setShowNoteRequired] = useState(false);
 
   const options = issueOptions ?? [...APPLICATION_REJECTION_ISSUES];
   const multi = includeIssueSelect && multiSelect;
@@ -68,28 +65,19 @@ export function RejectApplicationModal({
       setReason("");
       setIssue("");
       setIssues([]);
-      setShowIssuesRequired(false);
-      setShowNoteRequired(false);
     }
   }, [open]);
 
   if (!open) return null;
 
-  // Multi-select keeps the button enabled and validates on submit, so the admin
-  // sees why it can't be submitted instead of a silently disabled button.
-  const canSubmit =
-    multi ||
-    ((!includeIssueSelect || Boolean(issue)) &&
-      (!notesRequired || Boolean(reason.trim())));
   const noteMissing = notesRequired && !reason.trim();
+  const hasIssue = multi ? issues.length > 0 : !includeIssueSelect || Boolean(issue);
+  const canSubmit = hasIssue && !noteMissing;
+  // Once "Other" is picked the button stays disabled until a note is added, so say why.
+  const showNoteHint = multi && issues.length > 0 && noteMissing;
 
   const handleSubmit = () => {
-    if (multi) {
-      const issuesMissing = issues.length === 0;
-      setShowIssuesRequired(issuesMissing);
-      setShowNoteRequired(noteMissing);
-      if (issuesMissing || noteMissing) return;
-    }
+    if (!canSubmit) return;
     onSubmit({
       reason: reason.trim(),
       issue: includeIssueSelect && !multi ? issue : undefined,
@@ -146,21 +134,11 @@ export function RejectApplicationModal({
             <MultiSelect
               options={options}
               value={issues}
-              onChange={(next) => {
-                setShowIssuesRequired(false);
-                setIssues(next);
-              }}
+              onChange={setIssues}
               placeholder="Select rejection reasons"
               disabled={saving}
-              invalid={showIssuesRequired}
               labelledBy="reject-issues-label"
-              describedBy={showIssuesRequired ? "reject-issues-error" : undefined}
             />
-            {showIssuesRequired ? (
-              <p id="reject-issues-error" className="admin-error" role="alert" style={{ margin: "0.4rem 0 0" }}>
-                {REJECTION_ISSUES_REQUIRED_MESSAGE}
-              </p>
-            ) : null}
           </div>
         ) : includeIssueSelect ? (
           <label
@@ -187,12 +165,9 @@ export function RejectApplicationModal({
         ) : null}
         <textarea
           value={reason}
-          onChange={(e) => {
-            setReason(e.target.value);
-            if (e.target.value.trim()) setShowNoteRequired(false);
-          }}
-          aria-invalid={(multi && showNoteRequired && noteMissing) || undefined}
-          aria-describedby={multi && showNoteRequired && noteMissing ? "reject-note-error" : undefined}
+          onChange={(e) => setReason(e.target.value)}
+          aria-invalid={showNoteHint || undefined}
+          aria-describedby={showNoteHint ? "reject-note-error" : undefined}
           rows={4}
           placeholder={
             notesRequired
@@ -205,10 +180,10 @@ export function RejectApplicationModal({
             padding: "0.5rem",
             fontFamily: "inherit",
             fontSize: "0.9rem",
-            ...(multi && showNoteRequired && noteMissing ? { borderColor: "#c0392b" } : {}),
+            ...(showNoteHint ? { borderColor: "#c0392b" } : {}),
           }}
         />
-        {multi && showNoteRequired && noteMissing ? (
+        {showNoteHint ? (
           <p id="reject-note-error" className="admin-error" role="alert" style={{ margin: "0.4rem 0 0" }}>
             {REJECTION_NOTE_REQUIRED_MESSAGE}
           </p>
