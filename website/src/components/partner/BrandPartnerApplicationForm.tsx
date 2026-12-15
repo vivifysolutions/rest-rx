@@ -439,6 +439,21 @@ export default function BrandPartnerApplicationForm({
   const [apiRequiresVerification, setApiRequiresVerification] = useState(false);
   const verificationRequired = isEmailVerificationRequired() || apiRequiresVerification;
 
+  useEffect(() => {
+    if (mode !== "create" || initialData) return;
+    const type = new URLSearchParams(window.location.search).get("type");
+    if (
+      type === "brand_partner" ||
+      type === "expert" ||
+      type === "ambassador" ||
+      type === "foundation"
+    ) {
+      setForm((prev) =>
+        prev.applicationType === type ? prev : { ...prev, applicationType: type },
+      );
+    }
+  }, [mode, initialData]);
+
   const steps = getSteps(form.applicationType);
   const step = steps[stepIndex] ?? steps[0];
 

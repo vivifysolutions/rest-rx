@@ -14,11 +14,18 @@ const firebaseConfig = {
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID || "",
 };
 
-// Validate that required Firebase config values are present
+// Preview deployments have been building without the public Firebase keys, which
+// stopped the whole site at prerender. Production and local still require them.
+const allowMissingFirebase = process.env.VERCEL_ENV === "preview";
 if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
-  throw new Error(
-    "Missing required Firebase environment variables. Please check your .env.local file or Vercel environment variables."
-  );
+  if (!allowMissingFirebase) {
+    throw new Error(
+      "Missing required Firebase environment variables. Please check your .env.local file or Vercel environment variables."
+    );
+  }
+  firebaseConfig.apiKey ||= "preview-placeholder";
+  firebaseConfig.projectId ||= "preview-placeholder";
+  firebaseConfig.appId ||= "preview-placeholder";
 }
 
 const app =

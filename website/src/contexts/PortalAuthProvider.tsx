@@ -98,16 +98,23 @@ export function PortalAuthProvider({ children }: { children: ReactNode }) {
     }
   }, [apiUrl, apiConfigured]);
 
-  // One-time health check on mount.
+  // The health banner is a local debugging aid. Deployed sign-in should not
+  // show whether the API is reachable, or block the form on that check.
   useEffect(() => {
-    pingApi();
+    if (process.env.NODE_ENV !== "development") {
+      setApiStatus("ok");
+      return;
+    }
+    void pingApi();
   }, [pingApi]);
 
   const loadProfile = useCallback(
     async (firebaseUser: User): Promise<ApiUser> => {
       if (!apiConfigured) {
         const msg =
-          "NEXT_PUBLIC_API_URL is not set. Add it to website/.env.local and restart the dev server.";
+          process.env.NODE_ENV === "development"
+            ? "NEXT_PUBLIC_API_URL is not set. Add it to website/.env.local and restart the dev server."
+            : "We couldn't sign you in. Try again in a moment.";
         setProfileError(msg);
         setProfile(null);
         throw new Error(msg);
@@ -130,8 +137,12 @@ export function PortalAuthProvider({ children }: { children: ReactNode }) {
         const msg =
           err instanceof ApiError
             ? err.status === 0
-              ? `Cannot reach API at ${apiUrl}. Is the rest-and-rx API running and is CORS allowing http://localhost:9000?`
-              : `API error ${err.status}: ${err.message}`
+              ? process.env.NODE_ENV === "development"
+                ? `Cannot reach API at ${apiUrl}. Is the rest-and-rx API running and is CORS allowing http://localhost:9000?`
+                : "We couldn't sign you in. Try again in a moment."
+              : process.env.NODE_ENV === "development"
+                ? `API error ${err.status}: ${err.message}`
+                : "We couldn't sign you in. Try again in a moment."
             : err instanceof Error
               ? err.message
               : "Failed to load profile from API";

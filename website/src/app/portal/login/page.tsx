@@ -11,10 +11,9 @@ import { canResubmitPartnerApplication } from "@/lib/user-types";
 function ConnectionStatus() {
   const { apiStatus, pingApi } = usePortalAuth();
 
-  if (apiStatus === "ok") return null;
+  if (process.env.NODE_ENV !== "development" || apiStatus === "ok") return null;
 
   const isChecking = apiStatus === "checking";
-  const isUnreachable = apiStatus === "unreachable" || apiStatus === "not-configured";
 
   return (
     <div
@@ -95,7 +94,9 @@ export default function PortalLoginPage() {
 
   const displayError = deactivatedMessage ?? error ?? (user ? profileError : null);
   const formDisabled =
-    submitting || !apiConfigured || apiStatus === "unreachable" || apiStatus === "not-configured";
+    submitting ||
+    (process.env.NODE_ENV === "development" &&
+      (!apiConfigured || apiStatus === "unreachable" || apiStatus === "not-configured"));
 
   return (
     <div className="portal-login">

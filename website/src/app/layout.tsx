@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { Dancing_Script, Bree_Serif, DM_Sans } from "next/font/google";
-import { SiteHeader } from "@/components/SiteHeader";
+import { Dancing_Script, Bree_Serif, DM_Sans, Source_Serif_4 } from "next/font/google";
+import { MarketingFrame } from "@/components/marketing/MarketingFrame";
 import "./globals.css";
+import "./marketing.css";
 
 const dancingScript = Dancing_Script({
   variable: "--font-brittany",
@@ -22,16 +22,26 @@ const dmSans = DM_Sans({
   weight: ["400", "500", "600", "700"],
 });
 
+const sourceSerif = Source_Serif_4({
+  variable: "--font-soft-serif",
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+});
+
 export const metadata: Metadata = {
-  title: "Rest & Rx | Wellness for Healthcare Heroes",
+  title: {
+    default: "Rest & Rx | Wellness for the people who care",
+    template: "%s · Rest & Rx",
+  },
   description:
-    "A revolutionary, physician-backed app combating healthcare burnout. Exclusive perks, intentional inspiration, and supportive community for healthcare professionals.",
+    "A physician-founded wellness app for healthcare professionals and students. Curated resources, exclusive perks, daily encouragement, and community that understands your life.",
   keywords:
-    "healthcare burnout, wellness app, physician wellness, healthcare professionals, self-care, Dr. Helene Okpere",
+    "healthcare burnout, wellness app, physician wellness, healthcare professionals, self-care, Dr. Helene Okpere, Rest and Rx",
   openGraph: {
-    title: "Rest & Rx | Wellness for Healthcare Heroes",
+    title: "Rest & Rx | Wellness for the people who care",
     description:
-      "Empowering healthcare professionals to reclaim balance and joy through curated wellness tools, exclusive discounts, and supportive community.",
+      "Healthcare takes care of everyone. Rest & Rx takes care of them.",
     type: "website",
   },
 };
@@ -44,13 +54,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${dancingScript.variable} ${breeSerif.variable} ${dmSans.variable}`}
+      className={`${dancingScript.variable} ${breeSerif.variable} ${dmSans.variable} ${sourceSerif.variable}`}
     >
       <body className={dmSans.className} style={{ minHeight: "100vh" }}>
-        <Suspense fallback={null}>
-          <SiteHeader />
-        </Suspense>
-        {children}
+        <MarketingFrame>{children}</MarketingFrame>
       </body>
     </html>
   );
