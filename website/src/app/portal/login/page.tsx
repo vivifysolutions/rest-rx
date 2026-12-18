@@ -173,6 +173,10 @@ export default function PortalLoginPage() {
               />
             </label>
 
+            <p className="portal-login-forgot">
+              <Link href="/reset-password">Forgot password?</Link>
+            </p>
+
             {displayError && (
               <p className="portal-login-form-error" role="alert">
                 {displayError}
