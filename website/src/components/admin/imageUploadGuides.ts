@@ -76,7 +76,7 @@ export const IMAGE_UPLOAD_GUIDES: Record<ImageUploadGuideKey, ImageUploadGuide> 
     aspectRatio: "16∶9 (landscape)",
     formats: "JPG, PNG, or WebP",
     maxFileSize: "32 MB",
-    whereUsed: "Community forum thread cards and thread detail gallery",
+    whereUsed: "Community forum cards and forum detail gallery",
     tips: "Use a clear landscape photo. This is the cover members see on the Community tab.",
   },
   "group-cover": {

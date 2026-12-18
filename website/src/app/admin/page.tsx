@@ -100,7 +100,7 @@ export default function AdminDashboardPage() {
             getReports(authToken, "pending"),
           ]);
 
-          const threads = unwrap(threadsRes, "Threads");
+          const threads = unwrap(threadsRes, "Forums");
           const posts = unwrap(postsRes, "Posts");
           communityMetrics = unwrap(metricsRes, "Community metrics");
           const reports = unwrap(reportsRes, "Reports");
@@ -317,7 +317,7 @@ export default function AdminDashboardPage() {
           },
           { label: "Pending suggestions", key: "pendingSuggestions", href: "/admin/suggestions" },
           { label: "Flagged content", key: "pendingReports", href: "/admin/reports" },
-          { label: "Threads", key: "threads", href: "/admin/community" },
+          { label: "Forums", key: "threads", href: "/admin/community" },
           { label: "Feed posts", key: "posts", href: "/admin/community" },
         ].map(({ label, key, href }) => (
           <Link key={key} href={href} className="admin-stat" style={{ textDecoration: "none" }}>
@@ -366,7 +366,7 @@ export default function AdminDashboardPage() {
             <Link href="/admin/affirmations">Edit wellness affirmations</Link>
           </li>
           <li>
-            <Link href="/admin/community">Moderate threads and posts</Link>
+            <Link href="/admin/community">Moderate forums and posts</Link>
           </li>
         </ul>
       </div>

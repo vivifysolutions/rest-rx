@@ -44,7 +44,7 @@ export default function AdminThreadDetailPage() {
       const data = await getThreadById(token, id);
       setThread(data);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load thread");
+      setError(e instanceof Error ? e.message : "Failed to load forum");
     } finally {
       setLoading(false);
     }
@@ -80,7 +80,7 @@ export default function AdminThreadDetailPage() {
   }
 
   async function handleDeleteThread() {
-    if (!thread || !confirm("Delete this thread and all replies?")) return;
+    if (!thread || !confirm("Delete this forum and all replies?")) return;
     setBusy(true);
     try {
       const token = await refreshToken();
@@ -114,7 +114,7 @@ export default function AdminThreadDetailPage() {
 
   if (loading) return <p>Loading…</p>;
   if (error || !thread) {
-    return <p className="admin-error">{error ?? "Thread not found"}</p>;
+    return <p className="admin-error">{error ?? "Forum not found"}</p>;
   }
 
   return (
@@ -146,7 +146,7 @@ export default function AdminThreadDetailPage() {
             disabled={busy}
             onClick={handleDeleteThread}
           >
-            Delete thread
+            Delete forum
           </button>
         </>
       }
@@ -174,7 +174,7 @@ export default function AdminThreadDetailPage() {
         <DetailRow label="Created" value={new Date(thread.createdAt).toLocaleString()} />
       </DetailSection>
 
-      <DetailSection title="Thread body">
+      <DetailSection title="Forum body">
         <DetailRow label="Content">
           <AdminMarkdown content={thread.content} />
         </DetailRow>

@@ -94,7 +94,7 @@ export default function AdminCommunityPage() {
   }
 
   async function handleDeleteThread(id: string) {
-    if (!confirm("Delete this thread and all replies?")) return;
+    if (!confirm("Delete this forum and all replies?")) return;
     const token = await refreshToken();
     if (!token) return;
     await deleteThread(token, id);
@@ -157,7 +157,7 @@ export default function AdminCommunityPage() {
     <>
       <ContentPageHeader
         title="Community"
-        description="Moderate forum threads and feed posts. Click a title to review replies and comments."
+        description="Moderate forums and feed posts. Click a title to review replies and comments."
       />
 
       <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem" }}>
@@ -167,7 +167,7 @@ export default function AdminCommunityPage() {
           style={tab !== "threads" ? { background: "#e8eef3", color: "var(--downriver)" } : undefined}
           onClick={() => setTab("threads")}
         >
-          Threads ({threads.length})
+          Forums ({threads.length})
         </button>
         <button
           type="button"

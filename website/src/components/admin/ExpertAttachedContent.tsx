@@ -99,13 +99,13 @@ export function ExpertAttachedContent({ userId }: { userId: string }) {
 
       <section className="admin-card" style={{ marginTop: "1rem" }}>
         <h2 className="admin-detail-section-title">
-          Forum threads {loading ? "" : `(${threads.length})`}
+          Forums {loading ? "" : `(${threads.length})`}
         </h2>
         {loading ? (
           <p>Loading…</p>
         ) : threads.length === 0 ? (
           <p style={{ margin: 0, color: "var(--text-muted)" }}>
-            This expert has not started any forum threads yet.
+            This expert has not created any forums yet.
           </p>
         ) : (
           <div className="admin-table-wrap">
