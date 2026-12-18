@@ -11,7 +11,7 @@ export const REPORT_STATUS_LABELS = {
 } as const;
 
 export const CONTENT_TYPE_LABELS = {
-  thread: "Forum thread",
+  thread: "Forum",
   post: "Feed post",
   comment: "Comment",
   group: "Community group",
