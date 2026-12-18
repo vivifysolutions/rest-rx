@@ -298,6 +298,14 @@ export async function deleteUser(token: string, userId: string): Promise<void> {
 
 // -- Brand partner applications -----------------------------------------------
 
+/** Public: emails a Rest & Rx password reset link. Same response whether or not the account exists. */
+export async function requestPasswordReset(email: string): Promise<{ sent: boolean }> {
+  return request<{ sent: boolean }>("/auth/password-reset", {
+    method: "POST",
+    body: { email },
+  });
+}
+
 export async function submitBrandPartnerApplication(
   token: string,
   body: unknown,

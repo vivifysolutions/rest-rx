@@ -797,6 +797,12 @@
   box-shadow: none;
 }
 
+.portal-login-forgot {
+  margin: -0.25rem 0 0;
+  text-align: right;
+  font-size: 0.875rem;
+}
+
 .portal-login-form-error {
   color: #b03a2e;
   font-size: 0.9rem;
